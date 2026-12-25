@@ -1,0 +1,81 @@
+version: 2
+
+project_name: onyou
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: onyou
+    binary: onyou
+    main: ./
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+      - -X main.version={{ .Version }}
+
+archives:
+  - formats:
+      - tar.gz
+    name_template: "{{ .ProjectName }}-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - README.ja.md
+
+checksum:
+  name_template: "{{ .ProjectName }}-{{ .Version }}-checksums.txt"
+
+release:
+  prerelease: auto
+  replace_existing_artifacts: true
+
+homebrew_casks:
+  - name: onyou
+    binaries:
+      - onyou
+    # Unsigned binary: Gatekeeper deletes a quarantined copy on first run.
+    custom_block: |
+      postflight_steps do
+        on_macos do
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ "{{" }}staged_path{{ "}}" }}/onyou"]
+        end
+      end
+    homepage: "https://github.com/kanywst/onyou"
+    description: "Shows which spec-driven work is waiting for you"
+    repository:
+      owner: kanywst
+      name: homebrew-tap
+      branch: main
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Casks
+    # Without the tap token the cask is only written to dist/, to be committed by hand.
+    # A v1.2.3-rc1 tag never reaches the tap.
+    skip_upload: '{{ if isEnvSet "HOMEBREW_TAP_GITHUB_TOKEN" }}auto{{ else }}true{{ end }}'
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    commit_msg_template: "chore(cask): {{ .ProjectName }} {{ .Tag }}"
+
+sboms:
+  - artifacts: archive
+
+# cosign 3.x writes a single Sigstore bundle instead of .sig + .pem.
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - "sign-blob"
+      - "--bundle=${signature}"
+      - "${artifact}"
+      - "--yes"
+    artifacts: checksum
+    output: true
