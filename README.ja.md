@@ -1,0 +1,61 @@
+# onyou
+
+[English](README.md) | **日本語**
+
+仕様駆動の作業のうち、自分の返事を待っているのはどれか。「完了」になっているのに怪しいのはどれか。
+
+`onyou` は、AI-DLC、OpenSpec、Spec Kit がリポジトリに残す記録を読み、1 つの一覧にする。記録には書き込まない。モデルもネットワークも使わない。
+
+```text
+$ onyou ~/src
+YOU    shop/checkout       AI-DLC    8/22   requirements: 2 questions to answer  3m ago
+YOU    blog/add-rss        OpenSpec  6/6    every task ticked: review and archive  2h ago
+AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                         5h ago
+       ? T007 is ticked, but src/limit/store.go does not exist
+       ? T013 is not ticked, but src/limit/window.go was added after the plan
+4 finished (--all to list)
+```
+
+この出力は架空の例。
+
+## インストール
+
+```bash
+go install github.com/kanywst/onyou@latest
+```
+
+`git` が `PATH` に必要。
+
+## 使い方
+
+```bash
+onyou                # 今いるリポジトリ
+onyou ~/src          # 4 階層下までの全プロジェクト (--depth で変更)
+onyou --all          # 完了した作業と、30 日動いていない作業も出す
+onyou --json         # スクリプト用に全部出す
+onyou --exit-code    # 自分待ち、疑い、読めない記録のどれかがあれば 1 で終了
+```
+
+## 誰の番か
+
+| | YOU (自分) | AGENT (エージェント) | DONE (完了) |
+| --- | --- | --- | --- |
+| AI-DLC | 承認待ち、または今のステージに未回答の質問がある | ステージが進行中 | ワークフローが完了 |
+| OpenSpec | タスクがまだない、または全部チェック済みで archive 前 | タスクが残っている | archive 済みなので出ない |
+| Spec Kit | 確認が必要な点がある、または plan か tasks がまだない | タスクが残っている | 全部チェック済み |
+
+`AGENT` は「自分待ちではない」という意味で、エージェントが今動いているとは限らない。最後の列の時刻を見る。
+
+## ? の意味
+
+チェックは、エージェントがそう書いたというだけのもの。記録とリポジトリが食い違う場所に `?` を付ける。
+
+- チェック済みのタスクに書かれたファイルがなく、git の履歴にも一度も出てこない。
+- 未チェックのタスクに書かれたファイルが、計画の後に追加されて 1 時間以上たっている。
+- AI-DLC のステージ一覧と監査ログが合わない。
+
+`?` は見に行く理由であって、判定ではない。タスクがファイル名に触れているだけのことも、ビルドで生成されるファイルのこともある。`?` がなくても、正しくできたとは言えない。ビルドもテストもしていない。
+
+## ライセンス
+
+[Apache-2.0](LICENSE)
