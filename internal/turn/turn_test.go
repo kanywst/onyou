@@ -327,6 +327,27 @@ func TestText(t *testing.T) {
 	}
 }
 
+func TestSpecBacklog(t *testing.T) {
+	now := time.Now()
+	item := func(path string, n int) (out []Item) {
+		for range n {
+			out = append(out, Item{Project: filepath.Base(path), Path: path, Name: "s", Framework: "Spec Kit", Turn: You, Why: specOnly, Last: now})
+		}
+		return out
+	}
+	r := Result{Items: append(item("/x/few", 3), item("/x/many", 4)...)}
+	for all, want := range map[bool][2]int{false: {3, 1}, true: {7, 0}} {
+		var b bytes.Buffer
+		if err := WriteText(&b, r, TextOptions{All: all, Now: now}); err != nil {
+			t.Fatal(err)
+		}
+		got := [2]int{strings.Count(b.String(), "YOU "), strings.Count(b.String(), "many: 4 specs without a plan")}
+		if got != want {
+			t.Errorf("all=%v: got %v, want %v\n%s", all, got, want, b.String())
+		}
+	}
+}
+
 func TestReadOnly(t *testing.T) {
 	f := newRepo(t)
 	f.write("openspec/changes/a/tasks.md", "- [ ] 1.1 b\n")

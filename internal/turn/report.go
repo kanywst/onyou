@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"path/filepath"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -23,6 +24,9 @@ type TextOptions struct {
 
 const maxDoubts = 5
 
+// Up to this many specs without a plan in one project are listed one by one.
+const maxSpecs = 3
+
 // Work nobody has touched for this long is left out of the list, and counted below it.
 const quietAfter = 30 * 24 * time.Hour
 
@@ -30,6 +34,14 @@ func WriteText(w io.Writer, r Result, o TextOptions) error {
 	var rows [][]string
 	var shown []Item
 	finished, quiet := 0, 0
+	specs := map[string]int{}
+	for _, it := range r.Items {
+		if it.Why == specOnly && (it.Last.IsZero() || o.Now.Sub(it.Last) <= quietAfter) {
+			specs[it.Path]++
+		}
+	}
+	backlog := map[string]int{}
+	var backlogs []string
 	for _, it := range r.Items {
 		if it.Turn == Done && len(it.Doubts) == 0 && !o.All {
 			finished++
@@ -37,6 +49,13 @@ func WriteText(w io.Writer, r Result, o TextOptions) error {
 		}
 		if !it.Last.IsZero() && o.Now.Sub(it.Last) > quietAfter && !o.All {
 			quiet++
+			continue
+		}
+		// Many specs without a plan are a backlog. Listed one by one they would bury the rest.
+		if it.Why == specOnly && specs[it.Path] > maxSpecs && !o.All {
+			if backlog[it.Path]++; backlog[it.Path] == 1 {
+				backlogs = append(backlogs, it.Path)
+			}
 			continue
 		}
 		name := it.Project
@@ -81,6 +100,9 @@ func WriteText(w io.Writer, r Result, o TextOptions) error {
 	}
 	if len(r.Items) == 0 {
 		b.WriteString("No AI-DLC, OpenSpec or Spec Kit work found.\n")
+	}
+	for _, path := range backlogs {
+		fmt.Fprintf(&b, "%s: %d specs without a plan (--all to list)\n", clean(filepath.Base(path)), backlog[path])
 	}
 	if finished > 0 {
 		fmt.Fprintf(&b, "%d finished (--all to list)\n", finished)

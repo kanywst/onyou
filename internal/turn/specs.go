@@ -37,6 +37,9 @@ func (p *project) openspec() {
 	}
 }
 
+// specOnly is work that has been described and not started.
+const specOnly = "spec written, next step: plan"
+
 var (
 	featureRe = regexp.MustCompile(`^\d{3,}-`)
 	clarifyRe = regexp.MustCompile(`\[NEEDS CLARIFICATION`)
@@ -65,7 +68,7 @@ func (p *project) speckit() {
 		case open > 0 && it.Done == 0:
 			it.Turn, it.Why = You, "spec: "+count(open, "point")+" to clarify"
 		case !hasTasks && !hasPlan:
-			it.Turn, it.Why = You, "spec written, next step: plan"
+			it.Turn, it.Why = You, specOnly
 		case !hasTasks:
 			it.Turn, it.Why = You, "plan written, next step: tasks"
 		case it.Total == 0:
