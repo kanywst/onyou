@@ -21,10 +21,14 @@ The example is made up.
 ## Install
 
 ```bash
+brew install --cask kanywst/tap/onyou
+```
+
+```bash
 go install github.com/kanywst/onyou@latest
 ```
 
-It needs `git` on your `PATH`.
+Prebuilt binaries for macOS and Linux, with SBOMs and cosign signatures, are on the [releases page](https://github.com/kanywst/onyou/releases). It needs `git` on your `PATH`.
 
 ## Use
 
@@ -43,6 +47,8 @@ onyou --exit-code    # exit 1 when something waits for you, is in doubt or could
 | AI-DLC | an approval gate is open, or the current stage has an unanswered question | a stage is running | the workflow is completed |
 | OpenSpec | no tasks yet, or every task is ticked and the change is not archived | tasks are left | archived, so not listed |
 | Spec Kit | a point to clarify, or the plan or the tasks are not written | tasks are left | every task is ticked |
+
+A project with more than three specs and no plan for them gets one line with the count, because those are a backlog. `--all` lists them.
 
 `AGENT` means the record is not waiting for you. It does not mean that an agent is running: look at the last column.
 

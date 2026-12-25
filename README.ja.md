@@ -21,10 +21,14 @@ AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                        
 ## インストール
 
 ```bash
+brew install --cask kanywst/tap/onyou
+```
+
+```bash
 go install github.com/kanywst/onyou@latest
 ```
 
-`git` が `PATH` に必要。
+macOS と Linux 用のバイナリは [releases](https://github.com/kanywst/onyou/releases) にある (SBOM と cosign 署名付き)。`git` が `PATH` に必要。
 
 ## 使い方
 
@@ -43,6 +47,8 @@ onyou --exit-code    # 自分待ち、疑い、読めない記録のどれかが
 | AI-DLC | 承認待ち、または今のステージに未回答の質問がある | ステージが進行中 | ワークフローが完了 |
 | OpenSpec | タスクがまだない、または全部チェック済みで archive 前 | タスクが残っている | archive 済みなので出ない |
 | Spec Kit | 確認が必要な点がある、または plan か tasks がまだない | タスクが残っている | 全部チェック済み |
+
+plan のない spec が 1 つのプロジェクトに 4 つ以上あるときは、件数だけを 1 行で出す。返事待ちというより、まだ始めていない作業だから。`--all` で全部出る。
 
 `AGENT` は「自分待ちではない」という意味で、エージェントが今動いているとは限らない。最後の列の時刻を見る。
 
