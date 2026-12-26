@@ -22,7 +22,11 @@ type repo struct {
 
 func git(dir string, args ...string) (string, bool) {
 	// Settings in the scanned repository must not start programs or take locks.
-	base := []string{"-C", dir, "--literal-pathspecs", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "log.showSignature=false"}
+	base := []string{"-C", dir, "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "log.showSignature=false"}
+	// check-ignore takes path names, not pathspecs, and refuses this option.
+	if args[0] != "check-ignore" {
+		base = append(base, "--literal-pathspecs")
+	}
 	cmd := exec.Command("git", append(base, args...)...)
 	// A hook or an alias may have pointed git at another repository.
 	for _, kv := range os.Environ() {
@@ -94,7 +98,7 @@ func (r *repo) known(f string, bases ...string) bool {
 		}
 		full = append(full, p)
 	}
-	if _, ignored := git(r.top, append([]string{"check-ignore", "-q", "--"}, full...)...); ignored {
+	if _, ignored := git(r.top, append([]string{"check-ignore", "--"}, full...)...); ignored {
 		return true
 	}
 	out, ok := git(r.top, append([]string{"log", "--all", "-1", "--format=%h", "--"}, full...)...)

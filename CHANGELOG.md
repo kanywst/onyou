@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a ticked task that names a file git ignores no longer raises a doubt.
+- Fixed: a project is no longer missed when one of the given folders is inside another.
+- Fixed: file names in Markdown links, and names such as `app.code-workspace` or `libx.so.1`, are no longer read wrong.
+- Fixed: stages that an AI-DLC jump back reopened no longer count as completed.
+
 ## v0.1.0
 
 First release.

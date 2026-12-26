@@ -374,3 +374,48 @@ func snapshot(t *testing.T, root string) map[string]time.Time {
 	}
 	return out
 }
+
+func TestAIDLCJumpBack(t *testing.T) {
+	jump := "\n## Stage Jump\n**Timestamp**: 2026-01-01T03:00:00Z\n**Event**: STAGE_JUMPED\n**Direction**: BACKWARD\n**Source**: d\n**Target**: b\n\n---\n"
+	f := newRepo(t)
+	f.write(intentDir+"aidlc-state.md", state("Running",
+		"- [ ] a — EXECUTE", "- [-] b — EXECUTE", "- [ ] c — EXECUTE", "- [ ] d — EXECUTE"))
+	f.write(intentDir+"audit/one.md",
+		event("2026-01-01T00:00:00Z", "STAGE_COMPLETED", "a")+
+			event("2026-01-01T01:00:00Z", "STAGE_COMPLETED", "b")+
+			event("2026-01-01T02:00:00Z", "STAGE_COMPLETED", "c")+
+			jump+event("2026-01-01T03:00:00Z", "STAGE_STARTED", "b"))
+	want := []string{"a is not ticked, but the audit log says it was completed"} // a is before the target
+	if got := f.one().Doubts; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestScanOverlappingFolders(t *testing.T) {
+	f := newRepo(t)
+	f.write("a/b/c/d/e/openspec/changes/x/tasks.md", "- [ ] 1.1 b\n")
+	a := filepath.Join(f.root, "a")
+	for _, dirs := range [][]string{{a}, {a, f.root}, {f.root, a}} {
+		if r, err := Scan(dirs, 4); err != nil || len(r.Items) != 1 {
+			t.Errorf("%q: want 1 item, got %+v, %v", dirs, r.Items, err)
+		}
+	}
+}
+
+func TestTickedPathsThatRaiseNoDoubt(t *testing.T) {
+	f := newRepo(t)
+	for _, name := range []string{"src/gone.go", "ide/app.code-workspace", "lib/libx.so.1", "App/App.dev.entitlements"} {
+		f.write(name, "x")
+	}
+	f.write(".gitignore", "gen/\n")
+	f.commit(50)
+	f.git(45, "rm", "-q", "src/gone.go")
+	f.write("openspec/changes/x/tasks.md", "- [x] 1.1 Create [src/gone.go](../../../src/gone.go)\n"+
+		"- [x] 1.2 Add ide/app.code-workspace\n- [x] 1.3 Add lib/libx.so.1\n- [x] 1.4 Add App/App.dev.entitlements\n"+
+		"- [x] 1.5 Generate gen/a.go\n- [x] 1.6 Create src/never.go\n")
+	f.commit(40)
+	want := []string{"1.6 is ticked, but src/never.go does not exist"}
+	if got := f.one().Doubts; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %q", got)
+	}
+}

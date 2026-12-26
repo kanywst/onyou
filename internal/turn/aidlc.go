@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -13,7 +14,7 @@ var (
 	stageRe  = regexp.MustCompile(`(?m)^- \[([ xX?RS-])\] ([a-z0-9][a-z0-9-]*)(?: — (EXECUTE|SKIP))?`)
 	statusRe = regexp.MustCompile(`(?m)^- \*\*Status\*\*: *(\S+)`)
 	answerRe = regexp.MustCompile(`(?m)^\[Answer\]:[ \t]*\r?$`)
-	fieldRe  = regexp.MustCompile(`(?m)^\*\*(Timestamp|Event|Stage)\*\*: *(\S+)`)
+	fieldRe  = regexp.MustCompile(`(?m)^\*\*(Timestamp|Event|Stage|Direction|Target)\*\*: *(\S+)`)
 	datedRe  = regexp.MustCompile(`^\d{6}-`)
 )
 
@@ -42,8 +43,10 @@ func (p *project) intent(dir, name, state string) {
 
 	current, mark := "", ""
 	marks := map[string]string{}
+	var order []string
 	for _, m := range stageRe.FindAllStringSubmatch(state, -1) {
 		box, stage, plan := m[1], m[2], m[3]
+		order = append(order, stage)
 		if plan == "SKIP" || box == "S" {
 			continue
 		}
@@ -81,7 +84,7 @@ func (p *project) intent(dir, name, state string) {
 		it.Why = "between stages"
 	}
 
-	completed, last := p.audit(dir)
+	completed, last := p.audit(dir, order)
 	it.Last = last
 	if completed != nil {
 		for _, m := range stageRe.FindAllStringSubmatch(state, -1) {
@@ -112,8 +115,9 @@ func (p *project) unanswered(dir, stage string) int {
 }
 
 // audit returns the stages whose latest event is a completion, and the time of
-// the last event. The map is nil when there is no log to compare with.
-func (p *project) audit(dir string) (map[string]bool, time.Time) {
+// the last event. The map is nil when there is no log to compare with. A jump
+// back reopens its target and every later stage in order.
+func (p *project) audit(dir string, order []string) (map[string]bool, time.Time) {
 	var last time.Time
 	files, err := os.ReadDir(filepath.Join(dir, "audit"))
 	if err != nil {
@@ -124,6 +128,12 @@ func (p *project) audit(dir string) (map[string]bool, time.Time) {
 		done bool
 	}
 	latest := map[string]event{}
+	set := func(stage string, e event) {
+		// On a tie the later row in the log wins.
+		if old, ok := latest[stage]; !ok || !e.at.Before(old.at) {
+			latest[stage] = e
+		}
+	}
 	any := false
 	for _, f := range files {
 		if filepath.Ext(f.Name()) != ".md" {
@@ -134,7 +144,7 @@ func (p *project) audit(dir string) (map[string]bool, time.Time) {
 			return nil, last
 		}
 		for _, block := range strings.Split(s, "\n---") {
-			var kind, stage string
+			var kind, stage, direction, target string
 			var at time.Time
 			for _, m := range fieldRe.FindAllStringSubmatch(block, -1) {
 				switch m[1] {
@@ -144,19 +154,28 @@ func (p *project) audit(dir string) (map[string]bool, time.Time) {
 					kind = m[2]
 				case "Stage":
 					stage = m[2]
+				case "Direction":
+					direction = m[2]
+				case "Target":
+					target = m[2]
 				}
 			}
 			if at.After(last) {
 				last = at
 			}
+			if kind == "STAGE_JUMPED" && strings.EqualFold(direction, "backward") {
+				if i := slices.Index(order, target); i >= 0 {
+					for _, s := range order[i:] {
+						set(s, event{at, false})
+					}
+				}
+				continue
+			}
 			if stage == "" || (kind != "STAGE_COMPLETED" && kind != "STAGE_STARTED") {
 				continue
 			}
 			any = true
-			// On a tie the later row in the log wins.
-			if e, ok := latest[stage]; !ok || !at.Before(e.at) {
-				latest[stage] = event{at, kind == "STAGE_COMPLETED"}
-			}
+			set(stage, event{at, kind == "STAGE_COMPLETED"})
 		}
 	}
 	if !any {

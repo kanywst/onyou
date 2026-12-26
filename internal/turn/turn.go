@@ -58,7 +58,7 @@ var skipDirs = map[string]bool{
 // Scan looks for projects under dirs, at most depth folders down.
 func Scan(dirs []string, depth int) (Result, error) {
 	res := Result{Items: []Item{}, Unread: []string{}}
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for _, dir := range dirs {
 		root, err := filepath.Abs(dir)
 		if err != nil {
@@ -112,18 +112,24 @@ func cause(err error) error {
 	return err
 }
 
-func (r *Result) walk(dir string, depth int, seen map[string]bool) {
-	if seen[dir] {
+func (r *Result) walk(dir string, depth int, seen map[string]int) {
+	// Another argument may have reached dir with fewer folders left to go down.
+	before, visited := seen[dir]
+	if visited && before >= depth {
 		return
 	}
-	seen[dir] = true
-	r.project(dir)
+	seen[dir] = depth
+	if !visited {
+		r.project(dir)
+	}
 	if depth <= 0 {
 		return
 	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		r.unread(dir, err)
+		if !visited || before <= 0 {
+			r.unread(dir, err)
+		}
 		return
 	}
 	for _, e := range entries {

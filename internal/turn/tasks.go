@@ -48,6 +48,8 @@ var (
 	pathRe = regexp.MustCompile(`[\w@.\-\[\]()/+]+/[\w@.\-\[\]()/+]*\.[A-Za-z][A-Za-z0-9]{0,9}\b`)
 	// A finished task with one of these may well leave no file behind.
 	goneRe = regexp.MustCompile(`(?i)\b(remov|delet|renam|mov(e|ed|ing)\b|drop|replac|migrat|clean|retir|extract)`)
+	// The name goes on after the match, as in app.code-workspace or libx.so.1.
+	moreRe = regexp.MustCompile(`^[.\-]+\w`)
 	idRe   = regexp.MustCompile(`^(?:\*\*)?(T\d+|\d+(?:\.\d+)+)\b`)
 )
 
@@ -64,6 +66,12 @@ func taskPaths(text string) []string {
 		}
 		if loc[1] < len(text) && strings.ContainsRune("*{}<>/", rune(text[loc[1]])) {
 			continue
+		}
+		if moreRe.MatchString(text[loc[1]:]) {
+			continue
+		}
+		if !strings.Contains(raw, "]") {
+			raw = strings.TrimLeft(raw, "[") // the text of a Markdown link
 		}
 		raw = strings.TrimPrefix(strings.TrimLeft(raw, "("), "./")
 		first, _, _ := strings.Cut(raw, "/")
