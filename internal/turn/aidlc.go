@@ -13,6 +13,7 @@ import (
 var (
 	stageRe  = regexp.MustCompile(`(?m)^- \[([ xX?RS-])\] ([a-z0-9][a-z0-9-]*)(?: — (EXECUTE|SKIP))?`)
 	statusRe = regexp.MustCompile(`(?m)^- \*\*Status\*\*: *(\S+)`)
+	parkedRe = regexp.MustCompile(`(?m)^- \*\*Parked\*\*:[ \t]*\S`)
 	answerRe = regexp.MustCompile(`(?m)^\[Answer\]:[ \t]*\r?$`)
 	fieldRe  = regexp.MustCompile(`(?m)^\*\*(Timestamp|Event|Stage|Direction|Target)\*\*: *(\S+)`)
 	datedRe  = regexp.MustCompile(`^\d{6}-`)
@@ -82,6 +83,10 @@ func (p *project) intent(dir, name, state string) {
 		}
 	default:
 		it.Why = "between stages"
+	}
+	// Parked work stays where it is until a person resumes it.
+	if it.Turn == Agent && parkedRe.MatchString(state) {
+		it.Turn, it.Why = You, it.Why+": parked until you resume it"
 	}
 
 	completed, last := p.audit(dir, order)

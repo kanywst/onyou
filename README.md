@@ -44,7 +44,7 @@ onyou --exit-code    # exit 1 when something waits for you, is in doubt or could
 
 | | You | Agent | Done |
 | --- | --- | --- | --- |
-| AI-DLC | an approval gate is open, or the current stage has an unanswered question | a stage is running | the workflow is completed |
+| AI-DLC | an approval gate is open, the current stage has an unanswered question, or the work is parked | a stage is running | the workflow is completed |
 | OpenSpec | no tasks yet, or every task is ticked and the change is not archived | tasks are left | archived, so not listed |
 | Spec Kit | a point to clarify, or the plan or the tasks are not written | tasks are left | every task is ticked |
 

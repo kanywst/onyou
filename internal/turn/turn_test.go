@@ -375,6 +375,26 @@ func snapshot(t *testing.T, root string) map[string]time.Time {
 	return out
 }
 
+func TestAIDLCParked(t *testing.T) {
+	for _, c := range []struct {
+		name, parked, stage string
+		turn                Turn
+		why                 string
+	}{
+		{"parked", " 2026-01-01T00:00:00Z", "- [-] design — EXECUTE", You, "design: parked until you resume it"},
+		{"gate wins", " 2026-01-01T00:00:00Z", "- [?] design — EXECUTE", You, "design: waiting for your approval"},
+		{"empty field", "", "- [-] design — EXECUTE", Agent, "design"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			f := newRepo(t)
+			f.write(intentDir+"aidlc-state.md", "## Runtime State\n- **Parked**:"+c.parked+"\n\n"+state("Running", c.stage))
+			if it := f.one(); it.Turn != c.turn || it.Why != c.why {
+				t.Errorf("got %+v", it)
+			}
+		})
+	}
+}
+
 func TestAIDLCJumpBack(t *testing.T) {
 	jump := "\n## Stage Jump\n**Timestamp**: 2026-01-01T03:00:00Z\n**Event**: STAGE_JUMPED\n**Direction**: BACKWARD\n**Source**: d\n**Target**: b\n\n---\n"
 	f := newRepo(t)
