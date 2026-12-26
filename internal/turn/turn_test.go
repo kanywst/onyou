@@ -39,7 +39,7 @@ func (f fixture) write(name, body string) {
 // git runs with a commit date hoursAgo in the past.
 func (f fixture) git(hoursAgo int, args ...string) {
 	f.t.Helper()
-	cmd := exec.Command("git", append([]string{"-C", f.root, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"}, args...)...)
+	cmd := exec.Command("git", append([]string{"-C", f.root, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "-c", "maintenance.auto=false"}, args...)...)
 	at := time.Now().Add(-time.Duration(hoursAgo) * time.Hour).Format(time.RFC3339)
 	cmd.Env = append(os.Environ(), "GIT_COMMITTER_DATE="+at, "GIT_AUTHOR_DATE="+at)
 	if out, err := cmd.CombinedOutput(); err != nil {
