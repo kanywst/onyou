@@ -1,3 +1,5 @@
+<img src="assets/logo.svg" alt="onyou logo: a black goose pointing at you with a red glove" width="160">
+
 # onyou
 
 **English** | [日本語](README.ja.md)
