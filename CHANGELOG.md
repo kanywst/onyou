@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0
 
 - Parked AI-DLC work is now your turn: it stays where it is until you resume it.
 - Fixed: a ticked task that names a file git ignores no longer raises a doubt.
