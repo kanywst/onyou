@@ -2,9 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-Which spec-driven work is waiting for you, and which "done" does not hold up?
-
-`onyou` reads the records that AI-DLC, OpenSpec and Spec Kit leave in your repositories and prints one list. It never writes to them, calls no model and uses no network.
+`onyou` lists the spec-driven work that is waiting for you. It reads the records that AI-DLC, OpenSpec and Spec Kit leave in your repositories, and marks the ones that do not match the files. It never writes to them, calls no model and uses no network.
 
 ```text
 $ onyou ~/src
@@ -54,13 +52,13 @@ A project with more than three specs and no plan for them gets one line with the
 
 ## The question marks
 
-A tick is what the agent wrote, not what happened. A `?` marks a place where the record and the repository disagree:
+A `?` marks a place where the record and the repository disagree:
 
 - A ticked task names a file that is not there and that git has never seen.
 - An open task names files that were added after the plan, at least an hour ago.
 - AI-DLC's stage list and its audit log differ.
 
-A `?` is a reason to look, not a verdict. A ticked task may only mention a file, or name one that the build generates. No `?` does not mean that the work is correct: nothing is built or tested.
+A `?` can be wrong. A ticked task may only mention a file, or name one that the build generates. No `?` does not mean that the work is correct: nothing is built or tested.
 
 ## License
 
