@@ -47,6 +47,7 @@ onyou --exit-code    # exit 1 when something waits for you, is in doubt or could
 | AI-DLC | an approval gate is open, the current stage has an unanswered question, or the work is parked | a stage is running | the workflow is completed |
 | OpenSpec | no tasks yet, or every task is ticked and the change is not archived | tasks are left | archived, so not listed |
 | Spec Kit | a point to clarify, or the plan or the tasks are not written | tasks are left | every task is ticked |
+| Spec Kit bugs | the next report, `fix` or `test`, is not written, or the bug is not `verified` | - | the fix is `verified`, or it was not a bug |
 
 A project with more than three specs and no plan for them gets one line with the count, because those are a backlog. `--all` lists them.
 
@@ -59,6 +60,7 @@ A `?` marks a place where the record and the repository disagree:
 - A ticked task names a file that is not there and that git has never seen.
 - An open task names files that were added after the plan, at least an hour ago.
 - AI-DLC's stage list and its audit log differ.
+- A Spec Kit bug is `verified`, but its test report says that the reproduction was skipped, not run or failed.
 
 A `?` can be wrong. A ticked task may only mention a file, or name one that the build generates. No `?` does not mean that the work is correct: nothing is built or tested.
 

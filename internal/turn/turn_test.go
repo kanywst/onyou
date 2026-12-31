@@ -192,6 +192,79 @@ func TestSpecKit(t *testing.T) {
 	}
 }
 
+func TestSpecKitBugs(t *testing.T) {
+	const d = ".specify/bugs/login-crash/"
+	assessment := func(verdict, rest string) string {
+		return "# Bug Assessment: x\n\n- **Created**: 2027-01-02\n- **Verdict**: " + verdict + "\n\n" + rest
+	}
+	fix := func(status string) string {
+		return "# Bug Fix: x\n\n- **Fixed**: 2027-01-02\n- **Status**: " + status + "\n"
+	}
+	test := func(result, row string) string {
+		return "# Bug Verification: x\n\n- **Tested**: 2027-01-02T10:00:00Z\n- **Result**: " + result + "\n\n" +
+			"| Check | Command / Action | Result | Notes |\n| --- | --- | --- | --- |\n" + row + "\n"
+	}
+	const steps = "## Reproduction\n\n1. Send an empty password\n\n## Root Cause Hypothesis\n"
+	valid := assessment("valid", steps)
+	for name, c := range map[string]struct {
+		files map[string]string
+		turn  Turn
+		why   string
+		doubt string
+	}{
+		"assessed":         {map[string]string{"assessment.md": valid}, You, "bug: assessed, next step: fix", ""},
+		"likely":           {map[string]string{"assessment.md": assessment("likely valid, needs reproduction", "")}, You, "bug: assessed, next step: fix", ""},
+		"open points":      {map[string]string{"assessment.md": assessment("valid", "- [NEEDS CLARIFICATION: a]\n- [NEEDS CLARIFICATION: b]")}, You, "bug: 2 points to clarify", ""},
+		"only questions":   {map[string]string{"assessment.md": "- [NEEDS CLARIFICATION: a]"}, You, "bug: 1 point to clarify", ""},
+		"not a bug":        {map[string]string{"assessment.md": assessment("**Invalid**", "")}, Done, "bug: not a bug", ""},
+		"template":         {map[string]string{"assessment.md": assessment("valid | likely valid, needs reproduction | invalid", "")}, You, "bug: assessment.md has no verdict", ""},
+		"applied":          {map[string]string{"assessment.md": valid, "fix.md": fix("applied")}, You, "bug: fix applied, next step: test", ""},
+		"partial fix":      {map[string]string{"assessment.md": valid, "fix.md": fix("partial")}, You, "bug: fix partly applied", ""},
+		"no fix":           {map[string]string{"assessment.md": valid, "fix.md": fix("not-applied")}, You, "bug: fix not applied", ""},
+		"no status":        {map[string]string{"assessment.md": valid, "fix.md": "done"}, You, "bug: fix.md has no status", ""},
+		"verified":         {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | `x` | pass | |")}, Done, "bug: fix verified", ""},
+		"partial test":     {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("partial", "")}, You, "bug: fix only partly verified", ""},
+		"failed":           {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("failed", "")}, You, "bug: fix failed its test, next step: assess again", ""},
+		"no result":        {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified | partial | failed", "")}, You, "bug: test.md has no result", ""},
+		"assessed anew":    {map[string]string{"assessment.md": strings.Replace(valid, "01-02", "01-03", 1), "fix.md": fix("applied"), "test.md": test("verified", "")}, You, "bug: assessed, next step: fix", ""},
+		"same day":         {map[string]string{"assessment.md": strings.Replace(valid, "01-02", "01-02T21:00:00+09:00", 1), "fix.md": strings.Replace(fix("applied"), "01-02", "01-02T09:00:00Z", 1), "test.md": test("verified", "")}, You, "bug: assessed, next step: fix", ""},
+		"fixed anew":       {map[string]string{"assessment.md": valid, "fix.md": strings.Replace(fix("applied"), "01-02", "01-03", 1), "test.md": test("verified", "")}, You, "bug: fix applied, next step: test", ""},
+		"skipped":          {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | `a | b` | skipped | no host |")}, Done, "bug: fix verified", "test.md says verified, but the reproduction was skipped"},
+		"not run":          {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | x | not-run | |")}, Done, "bug: fix verified", "test.md says verified, but the reproduction was not run"},
+		"still there":      {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | x | fail | |")}, Done, "bug: fix verified", "test.md says verified, but the reproduction failed"},
+		"crlf":             {map[string]string{"assessment.md": strings.ReplaceAll(valid, "\n", "\r\n"), "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | x | skipped | |")}, Done, "bug: fix verified", "test.md says verified, but the reproduction was skipped"},
+		"steps unknown":    {map[string]string{"assessment.md": assessment("valid", "## Reproduction\n\n1. [NEEDS CLARIFICATION: no steps]\n\nNone.\n"), "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | x | skipped | |")}, Done, "bug: fix verified", ""},
+		"one passed":       {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (pre-fix) | x | fail | |\n| Reproduction (post-fix) | x | pass | fail |")}, Done, "bug: fix verified", ""},
+		"remark":           {map[string]string{"assessment.md": valid, "fix.md": fix("applied"), "test.md": test("verified", "| **Reproduction (post-fix)** | x | Skipped (needs production) | |")}, Done, "bug: fix verified", "test.md says verified, but the reproduction was skipped"},
+		"no bug after all": {map[string]string{"assessment.md": assessment("invalid", ""), "fix.md": fix("not-applied")}, Done, "bug: not a bug", ""},
+		"no steps":         {map[string]string{"assessment.md": assessment("valid", "## Reproduction\n\nUnknown.\n\n## Suspected Code Paths\n\n1. x"), "fix.md": fix("applied"), "test.md": test("verified", "| Reproduction (post-fix) | x | skipped | |")}, Done, "bug: fix verified", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newRepo(t)
+			for name, body := range c.files {
+				f.write(d+name, body)
+			}
+			f.write(".specify/bugs/empty/notes.md", "not a report")
+			it := f.one()
+			if it.Turn != c.turn || it.Why != c.why || it.Name != "login-crash" || it.Framework != "Spec Kit" {
+				t.Errorf("got %+v", it)
+			}
+			if got := strings.Join(it.Doubts, "\n"); got != c.doubt {
+				t.Errorf("doubts: got %q, want %q", got, c.doubt)
+			}
+		})
+	}
+
+	f := newRepo(t)
+	f.write(d+"assessment.md/x", "a folder, so it cannot be read")
+	f.write(d+"fix.md", fix("applied"))
+	f.write(d+"test.md", test("verified", ""))
+	r := f.scan()
+	if len(r.Unread) != 1 || len(r.Items) != 1 || r.Items[0].Turn != You || r.Items[0].Why != "bug: a report could not be read" {
+		t.Errorf("unreadable report: got %+v", r)
+	}
+}
+
 func TestDoubts(t *testing.T) {
 	f := newRepo(t)
 	f.write("src/gone.go", "x")

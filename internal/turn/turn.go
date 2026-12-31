@@ -21,7 +21,7 @@ const (
 	Done  Turn = "done"
 )
 
-// Item is one piece of work: an AI-DLC intent, an OpenSpec change or a Spec Kit feature.
+// Item is one piece of work: an AI-DLC intent, an OpenSpec change, or a Spec Kit feature or bug.
 type Item struct {
 	Project   string `json:"project"`
 	Path      string `json:"path"`
@@ -145,6 +145,7 @@ func (r *Result) project(root string) {
 	p.aidlc()
 	p.openspec()
 	p.speckit()
+	p.bugs()
 }
 
 type project struct {
