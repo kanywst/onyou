@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lists the bugs in `.specify/bugs/` that Spec Kit's bug extension records, and doubts a `verified` one whose reproduction did not run.
+
 ## v0.2.0
 
 - Parked AI-DLC work is now your turn: it stays where it is until you resume it.
