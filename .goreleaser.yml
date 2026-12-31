@@ -1,14 +1,14 @@
 version: 2
 
-project_name: onyou
+project_name: specstatus
 
 before:
   hooks:
     - go mod tidy
 
 builds:
-  - id: onyou
-    binary: onyou
+  - id: specstatus
+    binary: specstatus
     main: ./
     goos:
       - darwin
@@ -39,17 +39,17 @@ release:
   replace_existing_artifacts: true
 
 homebrew_casks:
-  - name: onyou
+  - name: specstatus
     binaries:
-      - onyou
+      - specstatus
     # Unsigned binary: Gatekeeper deletes a quarantined copy on first run.
     custom_block: |
       postflight_steps do
         on_macos do
-          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ "{{" }}staged_path{{ "}}" }}/onyou"]
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ "{{" }}staged_path{{ "}}" }}/specstatus"]
         end
       end
-    homepage: "https://github.com/kanywst/onyou"
+    homepage: "https://github.com/kanywst/specstatus"
     description: "Lists the AI coding specs waiting for your answer or approval"
     repository:
       owner: kanywst

@@ -1,6 +1,6 @@
 .PHONY: build test lint vuln format clean
 
-BINARY_NAME=onyou
+BINARY_NAME=specstatus
 
 build:
 	go build -o $(BINARY_NAME) .

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.3.0
 
+- onyou is now specstatus: the command, the Go module and the Homebrew cask have the new name. `go install github.com/kanywst/onyou@latest` no longer works.
 - Lists the bugs in `.specify/bugs/` that Spec Kit's bug extension records, and doubts a `verified` one whose reproduction did not run.
 
 ## v0.2.0
