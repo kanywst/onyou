@@ -4,7 +4,7 @@
 
 **English** | [日本語](README.ja.md)
 
-`onyou` lists the spec-driven work that is waiting for you. It reads the records that AI-DLC, OpenSpec and Spec Kit leave in your repositories, and marks the ones that do not match the files. It never writes to them, calls no model and uses no network.
+When you build with AI-DLC, OpenSpec or Spec Kit, the coding agent stops to ask you a question or to get your approval. With several projects going, it is easy to miss one. `onyou` lists the ones that are waiting for you.
 
 ```text
 $ onyou ~/src
@@ -17,6 +17,8 @@ AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                        
 ```
 
 The example is made up.
+
+`onyou` reads the records that those three tools leave in your repositories, and puts a `?` where a record does not match the files. It never writes to them, calls no model and uses no network.
 
 ## Install
 
