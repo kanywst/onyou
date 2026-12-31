@@ -1,4 +1,4 @@
-module github.com/kanywst/onyou
+module github.com/kanywst/specstatus
 
 go 1.26.0
 

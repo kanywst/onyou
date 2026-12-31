@@ -1,4 +1,4 @@
-// Command onyou shows which spec-driven work is waiting for a person.
+// Command specstatus shows which spec-driven work is waiting for a person.
 package main
 
 import (
@@ -10,12 +10,12 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/kanywst/onyou/internal/turn"
+	"github.com/kanywst/specstatus/internal/turn"
 )
 
-const usage = `onyou shows which work is waiting for you, and which "done" does not hold up.
+const usage = `specstatus shows which work is waiting for you, and which "done" does not hold up.
 
-Usage: onyou [flags] [dir ...]
+Usage: specstatus [flags] [dir ...]
 
 Reads AI-DLC, OpenSpec and Spec Kit records under each dir (default: the
 repository you are in). It never writes to them.
@@ -30,7 +30,7 @@ func main() {
 }
 
 func run(args []string, out, errOut io.Writer) int {
-	fs := flag.NewFlagSet("onyou", flag.ContinueOnError)
+	fs := flag.NewFlagSet("specstatus", flag.ContinueOnError)
 	fs.SetOutput(errOut)
 	fs.Usage = func() {
 		fmt.Fprint(errOut, usage)
@@ -66,7 +66,7 @@ func run(args []string, out, errOut io.Writer) int {
 
 	res, err := turn.Scan(dirs, *depth)
 	if err != nil {
-		fmt.Fprintln(errOut, "onyou:", err)
+		fmt.Fprintln(errOut, "specstatus:", err)
 		return 2
 	}
 	if *asJSON {
@@ -75,7 +75,7 @@ func run(args []string, out, errOut io.Writer) int {
 		err = turn.WriteText(out, res, turn.TextOptions{All: *all, Color: useColor(out), Now: time.Now()})
 	}
 	if err != nil {
-		fmt.Fprintln(errOut, "onyou:", err)
+		fmt.Fprintln(errOut, "specstatus:", err)
 		return 2
 	}
 	if *exitCode && res.NeedsYou() {

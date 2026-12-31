@@ -1,13 +1,13 @@
-<img src="assets/logo.svg" alt="onyou logo: a black goose pointing at you with a red glove" width="160">
+<img src="assets/logo.svg" alt="specstatus logo: a black goose pointing at you with a red glove" width="160">
 
-# onyou
+# specstatus
 
 [English](README.md) | **日本語**
 
-AI-DLC、OpenSpec、Spec Kit で開発すると、コーディングエージェントは質問や承認のたびに止まって返事を待つ。いくつも並行していると、待たせているものを見落としやすい。`onyou` は、自分の返事を待っている作業を一覧にする。
+AI-DLC、OpenSpec、Spec Kit で開発すると、コーディングエージェントは質問や承認のたびに止まって返事を待つ。いくつも並行していると、待たせているものを見落としやすい。`specstatus` は、自分の返事を待っている作業を一覧にする。
 
 ```text
-$ onyou ~/src
+$ specstatus ~/src
 YOU    shop/checkout       AI-DLC    8/22   requirements: 2 questions to answer  3m ago
 YOU    blog/add-rss        OpenSpec  6/6    every task ticked: review and archive  2h ago
 AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                         5h ago
@@ -22,24 +22,26 @@ AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                        
 
 ## インストール
 
+v0.2.0 までの名前は onyou。
+
 ```bash
-brew install --cask kanywst/tap/onyou
+brew install --cask kanywst/tap/specstatus
 ```
 
 ```bash
-go install github.com/kanywst/onyou@latest
+go install github.com/kanywst/specstatus@latest
 ```
 
-macOS と Linux 用のバイナリは [releases](https://github.com/kanywst/onyou/releases) にある (SBOM と cosign 署名付き)。`git` が `PATH` に必要。
+macOS と Linux 用のバイナリは [releases](https://github.com/kanywst/specstatus/releases) にある (SBOM と cosign 署名付き)。`git` が `PATH` に必要。
 
 ## 使い方
 
 ```bash
-onyou                # 今いるリポジトリ
-onyou ~/src          # 4 階層下までの全プロジェクト (--depth で変更)
-onyou --all          # 完了した作業と、30 日動いていない作業も出す
-onyou --json         # スクリプト用に全部出す
-onyou --exit-code    # 自分待ち、疑い、読めない記録のどれかがあれば 1 で終了
+specstatus                # 今いるリポジトリ
+specstatus ~/src          # 4 階層下までの全プロジェクト (--depth で変更)
+specstatus --all          # 完了した作業と、30 日動いていない作業も出す
+specstatus --json         # スクリプト用に全部出す
+specstatus --exit-code    # 自分待ち、疑い、読めない記録のどれかがあれば 1 で終了
 ```
 
 ## 誰の番か

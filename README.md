@@ -1,13 +1,13 @@
-<img src="assets/logo.svg" alt="onyou logo: a black goose pointing at you with a red glove" width="160">
+<img src="assets/logo.svg" alt="specstatus logo: a black goose pointing at you with a red glove" width="160">
 
-# onyou
+# specstatus
 
 **English** | [日本語](README.ja.md)
 
-When you build with AI-DLC, OpenSpec or Spec Kit, the coding agent stops to ask you a question or to get your approval. With several projects going, it is easy to miss one. `onyou` lists the ones that are waiting for you.
+When you build with AI-DLC, OpenSpec or Spec Kit, the coding agent stops to ask you a question or to get your approval. With several projects going, it is easy to miss one. `specstatus` lists the ones that are waiting for you.
 
 ```text
-$ onyou ~/src
+$ specstatus ~/src
 YOU    shop/checkout       AI-DLC    8/22   requirements: 2 questions to answer  3m ago
 YOU    blog/add-rss        OpenSpec  6/6    every task ticked: review and archive  2h ago
 AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                         5h ago
@@ -18,28 +18,30 @@ AGENT  api/004-rate-limit  Spec Kit  12/20  8 tasks left                        
 
 The example is made up.
 
-`onyou` reads the records that those three tools leave in your repositories, and puts a `?` where a record does not match the files. It never writes to them, calls no model and uses no network.
+`specstatus` reads the records that those three tools leave in your repositories, and puts a `?` where a record does not match the files. It never writes to them, calls no model and uses no network.
 
 ## Install
 
+specstatus was called onyou until v0.2.0.
+
 ```bash
-brew install --cask kanywst/tap/onyou
+brew install --cask kanywst/tap/specstatus
 ```
 
 ```bash
-go install github.com/kanywst/onyou@latest
+go install github.com/kanywst/specstatus@latest
 ```
 
-Prebuilt binaries for macOS and Linux, with SBOMs and cosign signatures, are on the [releases page](https://github.com/kanywst/onyou/releases). It needs `git` on your `PATH`.
+Prebuilt binaries for macOS and Linux, with SBOMs and cosign signatures, are on the [releases page](https://github.com/kanywst/specstatus/releases). It needs `git` on your `PATH`.
 
 ## Use
 
 ```bash
-onyou                # the repository you are in
-onyou ~/src          # every project up to 4 folders down (--depth)
-onyou --all          # also finished work, and work untouched for 30 days
-onyou --json         # everything, for scripts
-onyou --exit-code    # exit 1 when something waits for you, is in doubt or could not be read
+specstatus                # the repository you are in
+specstatus ~/src          # every project up to 4 folders down (--depth)
+specstatus --all          # also finished work, and work untouched for 30 days
+specstatus --json         # everything, for scripts
+specstatus --exit-code    # exit 1 when something waits for you, is in doubt or could not be read
 ```
 
 ## Whose turn
