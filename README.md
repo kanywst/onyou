@@ -1,4 +1,4 @@
-<img src="assets/logo.svg" alt="specstatus logo: a black goose pointing at you with a red glove" width="160">
+<img src="assets/logo.svg" alt="specstatus logo: a black goose pointing at you with a red glove" width="150" align="right">
 
 # specstatus
 
